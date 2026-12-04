@@ -133,8 +133,9 @@ def configure_qepro(qepro, mode: QEProMode):
     if LED.get()==led_setting and UV_shutter.get()==uv_setting and qepro.correction.get()==correction and qepro.spectrum_type.get()==spectrum_type:
         return
     
-    yield from bps.mv(qepro.correction, correction, qepro.spectrum_type, spectrum_type)
     yield from bps.mv(LED, led_setting, UV_shutter, uv_setting)
+    yield from bps.mv(qepro.correction, correction, qepro.spectrum_type, spectrum_type)
+    yield from bps.sleep(1.5)
 
 
 def xray_uvvis_plan(det1, det2, *,exp_time=1, md=None, num_abs_flu=10, sample_type = 'test', note=None,
@@ -175,6 +176,7 @@ def xray_uvvis_plan(det1, det2, *,exp_time=1, md=None, num_abs_flu=10, sample_ty
 
     @bpp.stage_decorator([det1, det2])
     @bpp.run_decorator(md=_md)
+    @bpp.subs_decorator(LiveTable([det1, det2]))
     def trigger_two_detectors():  # TODO: rename appropriately
         if read_scattering_start:
             yield from bps.trigger_and_read([det1], name="scattering")
